@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Salon Dashboard — Feedback</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body {
+      margin:0;
+      background:var(--bg);
+      min-height:100vh;
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main {flex:1;}
+    .section {
+      background:var(--card);
+      padding:18px;
+      border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(15,23,42,0.04);
+      margin-bottom:20px;
+    }
+    h2 {margin:0 0 12px 0;}
+
+    /* Rating stars */
+    .stars {display:flex;gap:6px;cursor:pointer;margin-bottom:12px;}
+    .star {font-size:22px;color:#d1d5db;transition:0.2s;}
+    .star.active {color:#facc15;}
+
+    textarea, input[type=file] {
+      width:100%;padding:10px;border:1px solid #e5e7eb;
+      border-radius:8px;font-size:14px;margin-bottom:12px;
+    }
+    .btn {
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;
+      border:none;cursor:pointer;font-weight:600;
+    }
+
+    /* Reviews */
+    .review {border-bottom:1px solid #f1f5f9;padding:10px 0;}
+    .review .meta {font-size:13px;color:var(--muted);margin-bottom:4px;}
+    .review .stars {margin:4px 0;}
+    .review img {width:80px;height:80px;object-fit:cover;border-radius:8px;margin-right:6px;}
+    .photos {margin-top:6px;display:flex;gap:6px;}
+    .avg-rating {font-size:18px;font-weight:600;color:var(--accent-2);margin-bottom:12px;}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Dashboard</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#">Booking</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#" class="active">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="section">
+      <h2>Share Your Feedback</h2>
+      <div class="stars" id="ratingStars">
+        <span class="star" data-value="1">★</span>
+        <span class="star" data-value="2">★</span>
+        <span class="star" data-value="3">★</span>
+        <span class="star" data-value="4">★</span>
+        <span class="star" data-value="5">★</span>
+      </div>
+      <textarea id="comment" rows="4" placeholder="Write your feedback..."></textarea>
+      <input type="file" id="photoUpload" multiple accept="image/*">
+      <button class="btn" onclick="submitReview()">Submit</button>
+    </div>
+
+    <div class="section">
+      <h2>Customer Reviews</h2>
+      <div class="avg-rating" id="avgRating">Average Rating: ★★★★☆ (4.0)</div>
+      <div id="reviews"></div>
+    </div>
+  </main>
+
+  <script>
+    let selectedRating = 0;
+    const stars = document.querySelectorAll(".star");
+    stars.forEach(star => {
+      star.addEventListener("click", () => {
+        selectedRating = parseInt(star.dataset.value);
+        updateStars();
+      });
+    });
+
+    function updateStars() {
+      stars.forEach(s => {
+        s.classList.toggle("active", parseInt(s.dataset.value) <= selectedRating);
+      });
+    }
+
+    const reviews = [
+      {rating:5, comment:"Amazing service! Loved the haircut.", photos:[], date:"2025-09-01"},
+      {rating:4, comment:"Spa was relaxing, will visit again.", photos:["https://via.placeholder.com/80"], date:"2025-09-02"}
+    ];
+
+    function renderReviews() {
+      const container = document.getElementById("reviews");
+      container.innerHTML = "";
+      reviews.forEach(r => {
+        const div = document.createElement("div");
+        div.className = "review";
+        div.innerHTML = `
+          <div class="meta">${r.date}</div>
+          <div class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</div>
+          <div class="comment">${r.comment}</div>
+          ${r.photos.length ? `<div class="photos">${r.photos.map(p=>`<img src="${p}">`).join("")}</div>` : ""}
+        `;
+        container.appendChild(div);
+      });
+
+      // Update avg rating
+      const avg = (reviews.reduce((a,b)=>a+b.rating,0)/reviews.length).toFixed(1);
+      document.getElementById("avgRating").innerText = `Average Rating: ${"★".repeat(Math.round(avg))}${"☆".repeat(5-Math.round(avg))} (${avg})`;
+    }
+
+    function submitReview() {
+      if (!selectedRating) return alert("Please select a rating!");
+      const comment = document.getElementById("comment").value;
+      const files = document.getElementById("photoUpload").files;
+      const photos = [];
+      for (let f of files) photos.push(URL.createObjectURL(f));
+
+      reviews.push({rating:selectedRating, comment, photos, date:new Date().toISOString().slice(0,10)});
+      document.getElementById("comment").value = "";
+      document.getElementById("photoUpload").value = "";
+      selectedRating = 0;
+      updateStars();
+      renderReviews();
+      alert("Thank you for your feedback!");
+    }
+
+    renderReviews();
+  </script>
+</body>
+</html>

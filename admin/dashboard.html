@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body {
+      margin:0;
+      background:var(--bg);
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main {flex:1;}
+    .section {background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.04);margin-bottom:20px;}
+    h2 {margin:0 0 12px 0;}
+    /* Quick stats cards */
+    .stats {display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+    .card-stat {flex:1;min-width:150px;background:#fff;padding:16px;border-radius:var(--radius);box-shadow:0 4px 12px rgba(15,23,42,0.05);}
+    .card-stat h3 {margin:0;font-size:18px;color:var(--accent-2);}
+    .card-stat p {margin:6px 0 0;color:var(--muted);}
+    /* Announcements */
+    .announcements {margin-bottom:20px;}
+    .announcement {padding:10px;border-left:4px solid var(--accent-2);background:#fefaf5;margin-bottom:8px;border-radius:8px;}
+    /* Charts */
+    canvas {background:#fff;border-radius:var(--radius);padding:12px;box-shadow:0 4px 12px rgba(15,23,42,0.05);}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Admin</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#" class="active">Home</a>
+      <a href="#">Staff</a>
+      <a href="#">Appointments</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="section">
+      <h2>Quick Stats</h2>
+      <div class="stats">
+        <div class="card-stat">
+          <h3>15</h3>
+          <p>Today's Appointments</p>
+        </div>
+        <div class="card-stat">
+          <h3>₹23,500</h3>
+          <p>Total Revenue (Today)</p>
+        </div>
+        <div class="card-stat">
+          <h3>3</h3>
+          <p>Pending Payments</p>
+        </div>
+        <div class="card-stat">
+          <h3>7</h3>
+          <p>New Reviews</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section announcements">
+      <h2>Announcements</h2>
+      <div class="announcement">Staff meeting at 5 PM today.</div>
+      <div class="announcement">Holiday on 12th Sept for Ganesh Chaturthi.</div>
+      <div class="announcement">Special discount offer on Bridal services this week.</div>
+    </div>
+
+    <div class="section">
+      <h2>Appointments Trend</h2>
+      <canvas id="appointmentsChart" height="150"></canvas>
+    </div>
+
+    <div class="section">
+      <h2>Revenue Trend</h2>
+      <canvas id="revenueChart" height="150"></canvas>
+    </div>
+  </main>
+
+  <script>
+    const ctx1 = document.getElementById('appointmentsChart').getContext('2d');
+    const appointmentsChart = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Appointments',
+          data: [10,15,12,18,20,16,14],
+          backgroundColor:'rgba(108,92,231,0.2)',
+          borderColor:'rgba(108,92,231,1)',
+          borderWidth:2,
+          fill:true,
+          tension:0.3
+        }]
+      },
+      options: {
+        responsive:true,
+        plugins:{legend:{display:false}},
+        scales:{y:{beginAtZero:true}}
+      }
+    });
+
+    const ctx2 = document.getElementById('revenueChart').getContext('2d');
+    const revenueChart = new Chart(ctx2, {
+      type:'bar',
+      data:{
+        labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets:[{
+          label:'Revenue (₹)',
+          data:[12000,15000,14000,18000,20000,17500,16000],
+          backgroundColor:'rgba(255,107,129,0.7)',
+          borderRadius:6
+        }]
+      },
+      options:{
+        responsive:true,
+        plugins:{legend:{display:false}},
+        scales:{y:{beginAtZero:true}}
+      }
+    });
+  </script>
+</body>
+</html>

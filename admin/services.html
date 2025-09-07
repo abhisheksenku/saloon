@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Services Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main{flex:1;}
+    .section{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.04);margin-bottom:20px;}
+    h2{margin:0 0 12px 0;}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600;margin-right:8px;}
+
+    table{width:100%;border-collapse:collapse;margin-top:12px;}
+    th, td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;}
+    th{color:var(--muted);font-weight:500;}
+    .action-btn{padding:5px 10px;border:none;border-radius:6px;color:#fff;cursor:pointer;margin-right:4px;}
+    .edit{background:#6c5ce7;}
+    .delete{background:#ff6b81;}
+    .toggle{background:#ffa500;}
+    .offer{color:green;font-weight:600;}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Admin</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#">Appointments</a>
+      <a href="#">Payments</a>
+      <a href="#" class="active">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="section">
+      <h2>Services Management</h2>
+      <button class="btn" onclick="addService()">Add Service</button>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Duration</th>
+            <th>Price (₹)</th>
+            <th>Category</th>
+            <th>Offer</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="servicesTable"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    let services = [
+      {name:"Haircut",desc:"Basic haircut",duration:"30 min",price:500,category:"Hair",offer:"10% off",status:"Active"},
+      {name:"Facial",desc:"Deep cleansing facial",duration:"45 min",price:1200,category:"Skin",offer:"",status:"Inactive"},
+      {name:"Spa",desc:"Relaxing body spa",duration:"60 min",price:2000,category:"Spa",offer:"15% off",status:"Active"}
+    ];
+
+    function renderServices(){
+      const table=document.getElementById("servicesTable");
+      table.innerHTML="";
+      services.forEach((s,i)=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`
+          <td>${s.name}</td>
+          <td>${s.desc}</td>
+          <td>${s.duration}</td>
+          <td>${s.price}</td>
+          <td>${s.category}</td>
+          <td class="offer">${s.offer || "-"}</td>
+          <td>${s.status}</td>
+          <td>
+            <button class="action-btn edit" onclick="editService(${i})">Edit</button>
+            <button class="action-btn delete" onclick="deleteService(${i})">Delete</button>
+            <button class="action-btn toggle" onclick="toggleStatus(${i})">${s.status==="Active"?"Deactivate":"Activate"}</button>
+          </td>
+        `;
+        table.appendChild(tr);
+      });
+    }
+
+    function addService(){
+      const name=prompt("Service Name:");
+      const desc=prompt("Description:");
+      const duration=prompt("Duration:");
+      const price=prompt("Price:");
+      const category=prompt("Category:");
+      const offer=prompt("Offer (optional):");
+      if(name && desc && duration && price && category){
+        services.push({name,desc,duration,price,category,offer,status:"Active"});
+        renderServices();
+      }
+    }
+
+    function editService(i){
+      const s=services[i];
+      const name=prompt("Edit Name:",s.name);
+      const desc=prompt("Edit Description:",s.desc);
+      const duration=prompt("Edit Duration:",s.duration);
+      const price=prompt("Edit Price:",s.price);
+      const category=prompt("Edit Category:",s.category);
+      const offer=prompt("Edit Offer:",s.offer);
+      if(name && desc && duration && price && category){
+        services[i]={name,desc,duration,price,category,offer,status:s.status};
+        renderServices();
+      }
+    }
+
+    function deleteService(i){
+      if(confirm("Are you sure to delete this service?")){
+        services.splice(i,1);
+        renderServices();
+      }
+    }
+
+    function toggleStatus(i){
+      services[i].status=services[i].status==="Active"?"Inactive":"Active";
+      renderServices();
+    }
+
+    renderServices();
+  </script>
+</body>
+</html>

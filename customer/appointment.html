@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Salon Dashboard — Booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family: "Inter", sans-serif;
+    }
+    body {
+      margin:0;
+      background:var(--bg);
+      min-height:100vh;
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {
+      display:block;padding:10px;border-radius:8px;
+      text-decoration:none;color:#374151;margin-bottom:6px;
+    }
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+    /* Main */
+    .main {flex:1;}
+    .section {
+      background:var(--card);
+      padding:18px;
+      border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(15,23,42,0.04);
+      margin-bottom:20px;
+    }
+    h2 {margin:0 0 12px 0;}
+    .form-group {margin-bottom:14px;}
+    .form-group label {display:block;margin-bottom:4px;color:var(--muted);font-size:13px;}
+    .form-group input, .form-group select {
+      width:100%;padding:10px;border:1px solid #e5e7eb;
+      border-radius:8px;font-size:14px;
+    }
+    .slots {display:flex;flex-wrap:wrap;gap:10px;}
+    .slot {
+      padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;
+      cursor:pointer;background:#f9fafb;
+    }
+    .slot.active {background:var(--accent-2);color:#fff;border-color:var(--accent-2);}
+    .btn {
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;
+      border:none;cursor:pointer;font-weight:600;
+    }
+    .btn.secondary {
+      background:transparent;color:var(--accent-2);border:1px solid rgba(108,92,231,0.4);
+    }
+    .actions {display:flex;gap:10px;margin-top:14px;}
+    .appt-list .appt {
+      display:flex;justify-content:space-between;align-items:center;
+      padding:10px;border-bottom:1px solid #f1f5f9;
+    }
+    .appt .info {font-size:14px;}
+    .appt .actions button {margin-left:6px;}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Dashboard</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#" class="active">Booking</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Booking form -->
+    <div class="section">
+      <h2>Book an Appointment</h2>
+      <form id="bookingForm">
+        <div class="form-group">
+          <label>Select Service</label>
+          <select id="service">
+            <option>Haircut</option>
+            <option>Facial</option>
+            <option>Spa</option>
+            <option>Manicure</option>
+            <option>Pedicure</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Choose Staff (optional)</label>
+          <select id="staff">
+            <option>Any Available</option>
+            <option>Riya</option>
+            <option>Arjun</option>
+            <option>Megha</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Select Date</label>
+          <input type="date" id="date">
+        </div>
+        <div class="form-group">
+          <label>Available Slots</label>
+          <div class="slots" id="slots">
+            <div class="slot">10:00 AM</div>
+            <div class="slot">11:30 AM</div>
+            <div class="slot">01:00 PM</div>
+            <div class="slot">02:30 PM</div>
+            <div class="slot">04:00 PM</div>
+            <div class="slot">05:30 PM</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn">Book Now</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Upcoming appointments -->
+    <div class="section">
+      <h2>Upcoming Appointments</h2>
+      <div class="appt-list" id="apptList">
+        <!-- appointments injected by JS -->
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const slots = document.querySelectorAll(".slot");
+    let selectedSlot = null;
+
+    slots.forEach(slot => {
+      slot.addEventListener("click", () => {
+        slots.forEach(s => s.classList.remove("active"));
+        slot.classList.add("active");
+        selectedSlot = slot.textContent;
+      });
+    });
+
+    const apptList = document.getElementById("apptList");
+    let appointments = [
+      { service: "Facial", staff: "Riya", date: "2025-09-10", time: "11:30 AM" },
+      { service: "Haircut", staff: "Arjun", date: "2025-09-12", time: "02:30 PM" }
+    ];
+
+    function renderAppointments() {
+      apptList.innerHTML = "";
+      appointments.forEach((a, i) => {
+        const div = document.createElement("div");
+        div.className = "appt";
+        div.innerHTML = `
+          <div class="info">
+            <strong>${a.service}</strong> with ${a.staff} <br>
+            <span style="color:var(--muted);font-size:13px">${a.date} at ${a.time}</span>
+          </div>
+          <div class="actions">
+            <button class="btn secondary" onclick="reschedule(${i})">Reschedule</button>
+            <button class="btn" style="background:#dc2626" onclick="cancelAppt(${i})">Cancel</button>
+          </div>
+        `;
+        apptList.appendChild(div);
+      });
+    }
+
+    renderAppointments();
+
+    document.getElementById("bookingForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const service = document.getElementById("service").value;
+      const staff = document.getElementById("staff").value;
+      const date = document.getElementById("date").value;
+
+      if (!date || !selectedSlot) {
+        alert("Please select a date and time slot!");
+        return;
+      }
+
+      appointments.push({ service, staff, date, time: selectedSlot });
+      renderAppointments();
+      alert("Appointment booked successfully!");
+      e.target.reset();
+      slots.forEach(s => s.classList.remove("active"));
+      selectedSlot = null;
+    });
+
+    function cancelAppt(index) {
+      if (confirm("Cancel this appointment?")) {
+        appointments.splice(index, 1);
+        renderAppointments();
+      }
+    }
+
+    function reschedule(index) {
+      alert("Reschedule flow can be added here (open date/time picker).");
+    }
+  </script>
+</body>
+</html>

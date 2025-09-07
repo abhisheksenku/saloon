@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Salon Dashboard — Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family: "Inter", sans-serif;
+    }
+    body {
+      margin:0;
+      background:var(--bg);
+      min-height:100vh;
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {
+      display:block;padding:10px;border-radius:8px;
+      text-decoration:none;color:#374151;margin-bottom:6px;
+    }
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+    /* Main */
+    .main {flex:1;}
+    .section {
+      background:var(--card);
+      padding:18px;
+      border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(15,23,42,0.04);
+      margin-bottom:20px;
+    }
+    h2 {margin:0 0 12px 0;}
+    .profile-pic {
+      display:flex;align-items:center;gap:16px;margin-bottom:20px;
+    }
+    .profile-pic img {
+      width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--accent-2);
+    }
+    .form-group {
+      margin-bottom:14px;
+    }
+    .form-group label {
+      display:block;margin-bottom:4px;color:var(--muted);font-size:13px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width:100%;padding:10px;border:1px solid #e5e7eb;
+      border-radius:8px;font-size:14px;
+    }
+    .btn {
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;
+      border:none;cursor:pointer;font-weight:600;
+    }
+    .btn.secondary {
+      background:transparent;color:var(--accent-2);border:1px solid rgba(108,92,231,0.4);
+    }
+    .actions {display:flex;gap:10px;margin-top:14px;}
+    .disabled input, .disabled select, .disabled textarea {
+      background:#f3f4f6;color:#6b7280;pointer-events:none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Dashboard</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#" class="active">Profile</a>
+      <a href="#">Booking</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="section">
+      <h2>My Profile</h2>
+      <div class="profile-pic">
+        <img id="profileImage" src="https://via.placeholder.com/100" alt="Profile">
+        <div>
+          <input type="file" id="fileInput" accept="image/*">
+          <p style="font-size:12px;color:var(--muted)">Upload a profile picture</p>
+        </div>
+      </div>
+
+      <form id="profileForm" class="disabled">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" id="name" value="Uthukota Sriram Abhishek">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" value="user@example.com">
+        </div>
+        <div class="form-group">
+          <label>Mobile</label>
+          <input type="tel" id="mobile" value="+91 9XXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select id="gender">
+            <option selected>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input type="date" id="dob" value="1995-06-15">
+        </div>
+        <div class="form-group">
+          <label>Address</label>
+          <textarea id="address">Hyderabad, Telangana, India</textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="editBtn" class="btn">Edit</button>
+          <button type="submit" id="saveBtn" class="btn secondary" style="display:none;">Save</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Password Reset -->
+    <div class="section">
+      <h2>Password Reset</h2>
+      <form id="passwordForm">
+        <div class="form-group">
+          <label>Current Password</label>
+          <input type="password" id="currentPassword">
+        </div>
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="newPassword">
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="confirmPassword">
+        </div>
+        <button type="submit" class="btn">Update Password</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // Profile Edit/Save toggle
+    const form = document.getElementById("profileForm");
+    const editBtn = document.getElementById("editBtn");
+    const saveBtn = document.getElementById("saveBtn");
+
+    editBtn.addEventListener("click", () => {
+      form.classList.remove("disabled");
+      editBtn.style.display = "none";
+      saveBtn.style.display = "inline-block";
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.classList.add("disabled");
+      editBtn.style.display = "inline-block";
+      saveBtn.style.display = "none";
+      alert("Profile updated successfully!");
+    });
+
+    // Profile Picture Upload
+    const fileInput = document.getElementById("fileInput");
+    const profileImage = document.getElementById("profileImage");
+    fileInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        profileImage.src = URL.createObjectURL(file);
+      }
+    });
+
+    // Password reset
+    const passwordForm = document.getElementById("passwordForm");
+    passwordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newPass = document.getElementById("newPassword").value;
+      const confirmPass = document.getElementById("confirmPassword").value;
+      if (newPass !== confirmPass) {
+        alert("New passwords do not match!");
+      } else {
+        alert("Password updated successfully!");
+        passwordForm.reset();
+      }
+    });
+  </script>
+</body>
+</html>

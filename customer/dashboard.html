@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Salon Dashboard — Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --glass: rgba(255,255,255,0.6);
+      --radius:12px;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#f8fbff 0%, var(--bg) 100%);
+      color:#111827;
+      min-height:100vh;
+      display:flex;
+      gap:24px;
+      padding:24px;
+      align-items:flex-start;
+      font-size:14px;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      width:220px;
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand{
+      display:flex; gap:10px; align-items:center;
+      margin-bottom:12px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;
+      box-shadow:0 6px 18px rgba(108,92,231,0.18);
+    }
+    .brand h1{font-size:15px;margin:0}
+    .nav{margin-top:8px}
+    .nav a{
+      display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;
+    }
+    .nav a.active{background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));
+      color:var(--accent-2);font-weight:600;
+    }
+
+    /* Main */
+    .main{
+      flex:1;
+      min-width:300px;
+    }
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;
+    }
+    .welcome{
+      display:flex;gap:16px;align-items:center;
+    }
+    .welcome .avatar{
+      width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#ffd6e0,#fbe8ff);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#b91c1c;
+      font-size:20px;
+    }
+    .welcome h2{margin:0;font-size:18px}
+    .welcome p{margin:0;color:var(--muted);font-size:13px}
+
+    /* Cards row */
+    .cards{
+      display:flex;gap:16px;margin-bottom:18px;flex-wrap:wrap;
+    }
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:16px;
+      min-width:180px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.04);
+      flex:1;
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .card .k{color:var(--muted);font-size:13px}
+    .card .v{font-size:24px;font-weight:700}
+
+    .shortcuts{
+      display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;
+    }
+    .btn{
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600;border:none;
+      cursor:pointer;box-shadow:0 8px 20px rgba(108,92,231,0.18);
+    }
+    .btn.secondary{
+      background:transparent;color:var(--accent-2);border:1px solid rgba(108,92,231,0.12);
+      box-shadow:none;
+    }
+
+    /* Announcements */
+    .announcements{
+      display:flex;gap:12px;
+      align-items:center;
+    }
+    .ann-card{
+      flex:1;background:linear-gradient(180deg,#fff,#faf9ff);padding:14px;border-radius:12px;display:flex;gap:12px;
+      align-items:center;box-shadow:0 6px 18px rgba(15,23,42,0.04);
+    }
+    .ann-card img{width:72px;height:72px;border-radius:10px;object-fit:cover}
+    .ann-text h3{margin:0;font-size:15px}
+    .ann-text p{margin:0;color:var(--muted);font-size:13px}
+
+    /* Upcoming list quick */
+    .upcoming{
+      margin-top:16px;background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(15,23,42,0.04);
+    }
+    .upcoming h4{margin:0 0 8px 0}
+    .appt{
+      display:flex;justify-content:space-between;padding:10px 6px;border-radius:8px;
+      border-left:3px solid rgba(99,102,241,0.08);margin-bottom:8px;
+    }
+    .muted{color:var(--muted);font-size:13px}
+
+    /* small screens */
+    @media (max-width:820px){
+      body{padding:12px}
+      .sidebar{display:none}
+      .cards{flex-direction:column}
+      .shortcuts{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div>
+        <h1>GlamFlow</h1>
+        <div style="font-size:12px;color:var(--muted)">Salon Dashboard</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#" class="active">Home</a>
+      <a href="#">Profile</a>
+      <a href="#">Booking</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="welcome" role="banner">
+        <div class="avatar" id="avatar">U</div>
+        <div>
+          <h2 id="welcomeText">Welcome back, Uthukota 👋</h2>
+          <p id="subText">Here's what's happening at your salon today.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="muted" id="dateTime"></div>
+        <button class="btn secondary" onclick="showProfile()">My Profile</button>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <section class="cards" aria-label="Quick statistics">
+      <div class="card">
+        <div class="k">Upcoming Appointments</div>
+        <div class="v" id="upcomingCount">—</div>
+        <div class="muted">Next: <span id="nextAppt">—</span></div>
+      </div>
+
+      <div class="card">
+        <div class="k">Pending Payments</div>
+        <div class="v" id="pendingPayments">—</div>
+        <div class="muted">Total due today</div>
+      </div>
+
+      <div class="card">
+        <div class="k">New Reviews</div>
+        <div class="v" id="newReviews">—</div>
+        <div class="muted">Average rating: <span id="avgRating">—</span></div>
+      </div>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="shortcuts" aria-label="Shortcuts">
+      <button class="btn" onclick="openBookModal()">Book Appointment</button>
+      <button class="btn secondary" onclick="viewServices()">View Services</button>
+      <button class="btn secondary" onclick="openPromotions()">Promotions</button>
+    </section>
+
+    <!-- Announcements + upcoming list -->
+    <section class="announcements" aria-label="Announcements and upcoming">
+      <div class="ann-card" id="announcementCard">
+        <img src="https://images.unsplash.com/photo-1556228720-3b9a2f7f7b5d?q=80&w=500&auto=format&fit=crop&ixlib=rb-4.0.3&s=8f1f6bec5f34fb660cda2e2d2bd3fabe" alt="Promo">
+        <div class="ann-text">
+          <h3 id="promoTitle">Summer Glow Package — 30% OFF</h3>
+          <p id="promoDesc">Treat your clients to a rejuvenating facial + scalp massage combo. Offer valid until Aug 31.</p>
+        </div>
+      </div>
+
+      <div style="width:320px;">
+        <div class="upcoming">
+          <h4>Today's Appointments</h4>
+          <div id="apptList">
+            <!-- appointments injected by JS -->
+          </div>
+          <div style="text-align:right">
+            <a href="#" onclick="viewBookings()">View all</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Simple modals (hidden) -->
+  <div id="modalOverlay" style="display:none;position:fixed;inset:0;background:rgba(3,7,18,0.45);z-index:40;align-items:center;justify-content:center;">
+    <div id="modal" style="width:420px;background:white;border-radius:12px;padding:18px;box-shadow:0 18px 50px rgba(2,6,23,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="modalTitle">Modal</strong>
+        <button onclick="closeModal()" style="border:none;background:transparent;font-size:18px;cursor:pointer">✕</button>
+      </div>
+      <div id="modalBody" style="color:var(--muted)">Content...</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+        <button class="btn secondary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mock data (in the real app, fetch from your backend)
+    const mock = {
+      user: { name: "Uthukota", initial: "U" },
+      stats: {
+        upcoming: 4,
+        pendingPayments: 2,
+        newReviews: 3,
+        avgRating: 4.6
+      },
+      appointments: [
+        { time: "10:00 AM", client: "Anita K", service: "Haircut", status: "Confirmed" },
+        { time: "11:30 AM", client: "Rohan P", service: "Facial", status: "Confirmed" },
+        { time: "02:00 PM", client: "Sonam L", service: "Blow-dry", status: "Pending" }
+      ],
+      promo: {
+        title: "Monsoon Refresh - 25% OFF",
+        desc: "Book any facial and get a free scalp massage. Valid until Sep 30, limited slots."
+      }
+    };
+
+    // Initialize UI with mock data
+    function init(){
+      // welcome
+      document.getElementById('welcomeText').textContent = `Welcome back, ${mock.user.name} 👋`;
+      document.getElementById('avatar').textContent = mock.user.initial;
+
+      // stats
+      document.getElementById('upcomingCount').textContent = mock.stats.upcoming;
+      document.getElementById('pendingPayments').textContent = mock.stats.pendingPayments;
+      document.getElementById('newReviews').textContent = mock.stats.newReviews;
+      document.getElementById('avgRating').textContent = mock.stats.avgRating;
+
+      // next appointment
+      document.getElementById('nextAppt').textContent = mock.appointments.length ? `${mock.appointments[0].client} @ ${mock.appointments[0].time}` : "—";
+
+      // populate today's appointments
+      const apptList = document.getElementById('apptList');
+      apptList.innerHTML = '';
+      (mock.appointments).forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'appt';
+        div.innerHTML = `<div>
+            <div style="font-weight:600">${a.client} <span style="font-weight:400;color:var(--muted);font-size:13px">• ${a.service}</span></div>
+            <div class="muted">${a.time}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;color:${a.status==='Pending'? '#b45309':'#059669'}">${a.status}</div>
+            <div style="margin-top:8px"><button onclick="openAppt('${a.client}')" class="btn secondary" style="padding:6px 8px">Details</button></div>
+          </div>`;
+        apptList.appendChild(div);
+      });
+
+      // promo
+      document.getElementById('promoTitle').textContent = mock.promo.title;
+      document.getElementById('promoDesc').textContent = mock.promo.desc;
+
+      // date/time
+      updateDateTime();
+      setInterval(updateDateTime, 60_000);
+    }
+
+    function updateDateTime(){
+      const d = new Date();
+      // format to readable string
+      const opt = { weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' };
+      document.getElementById('dateTime').textContent = d.toLocaleString(undefined, opt);
+    }
+
+    // Interactions
+    function openBookModal(){
+      showModal("Book appointment", `
+        <p class="muted">Quick booking demo (replace with your booking form).</p>
+        <p style="margin-top:12px"><strong>Service:</strong> Haircut</p>
+        <p><strong>Time:</strong> 04:00 PM</p>
+        <div style="margin-top:12px"><button class="btn">Confirm Booking</button></div>
+      `);
+    }
+
+    function viewServices(){
+      showModal("Services", `
+        <p class="muted">List of services (short demo). In the real app, navigate to /services page.</p>
+        <ul>
+          <li>Haircut — 30 mins — ₹399</li>
+          <li>Facial — 60 mins — ₹799</li>
+          <li>Spa Package — 90 mins — ₹1499</li>
+        </ul>
+      `);
+    }
+
+    function openPromotions(){
+      showModal("Promotions", `
+        <p class="muted">Active promotions:</p>
+        <ul>
+          <li>Monsoon Refresh — 25% OFF until Sep 30.</li>
+          <li>Student Tuesdays — Flat ₹200 off (show student ID).</li>
+        </ul>
+      `);
+    }
+
+    function openAppt(client){
+      showModal("Appointment details", `<p><strong>${client}</strong></p><p class="muted">Detailed appointment view — add reschedule/cancel here.</p>`);
+    }
+
+    function showProfile(){
+      showModal("My Profile", `<p class="muted">Name: ${mock.user.name}<br>Email: user@example.com<br>Phone: +91 9XXXXXXXXX</p>`);
+    }
+
+    // modal helpers
+    function showModal(title, html){
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const ov = document.getElementById('modalOverlay');
+      ov.style.display = 'flex';
+    }
+    function closeModal(){
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    function viewBookings(){
+      showModal("All Bookings", "<p class='muted'>Navigate to bookings page for a full view.</p>");
+    }
+
+    // init on load
+    document.addEventListener('DOMContentLoaded', init);
+
+  </script>
+</body>
+</html>

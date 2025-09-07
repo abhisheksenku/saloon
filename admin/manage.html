@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Manage Appointments</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main{flex:1;}
+    .section{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.04);margin-bottom:20px;}
+    h2{margin:0 0 12px 0;}
+
+    /* Filters */
+    .filters{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+    .filters select, .filters input{padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;}
+    th, td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;}
+    th{color:var(--muted);font-weight:500;}
+    .action-btn{padding:5px 10px;border:none;border-radius:6px;color:#fff;cursor:pointer;margin-right:4px;}
+    .approve{background:#6c5ce7;}
+    .reschedule{background:#ffa500;}
+    .cancel{background:#ff6b81;}
+    /* Calendar placeholder */
+    #calendar{background:#fff;border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:16px;box-shadow:0 4px 12px rgba(15,23,42,0.05);}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Admin</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#" class="active">Appointments</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="section">
+      <h2>Appointments Calendar</h2>
+      <div id="calendar">[ Calendar Placeholder ]</div>
+    </div>
+
+    <div class="section">
+      <h2>Appointments List</h2>
+      <div class="filters">
+        <input type="date" id="filterDate">
+        <select id="filterService">
+          <option value="">All Services</option>
+          <option value="Haircut">Haircut</option>
+          <option value="Facial">Facial</option>
+          <option value="Spa">Spa</option>
+          <option value="Bridal">Bridal</option>
+        </select>
+        <select id="filterStaff">
+          <option value="">All Staff</option>
+          <option value="Jane Doe">Jane Doe</option>
+          <option value="John Smith">John Smith</option>
+        </select>
+        <button onclick="applyFilter()" class="action-btn approve" style="color:white">Filter</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Staff</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="appointmentsTable"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    let appointments = [
+      {date:"2025-09-07",time:"10:00 AM",customer:"Alice",service:"Haircut",staff:"Jane Doe",status:"Pending"},
+      {date:"2025-09-07",time:"11:30 AM",customer:"Bob",service:"Facial",staff:"John Smith",status:"Approved"},
+      {date:"2025-09-08",time:"02:00 PM",customer:"Clara",service:"Spa",staff:"Jane Doe",status:"Pending"},
+      {date:"2025-09-08",time:"04:00 PM",customer:"David",service:"Bridal",staff:"John Smith",status:"Cancelled"},
+    ];
+
+    function renderAppointments(list){
+      const table = document.getElementById("appointmentsTable");
+      table.innerHTML="";
+      list.forEach((a,i)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML=`
+          <td>${a.date}</td>
+          <td>${a.time}</td>
+          <td>${a.customer}</td>
+          <td>${a.service}</td>
+          <td>${a.staff}</td>
+          <td>${a.status}</td>
+          <td>
+            <button class="action-btn approve" onclick="updateStatus(${i},'Approved')">Approve</button>
+            <button class="action-btn reschedule" onclick="reschedule(${i})">Reschedule</button>
+            <button class="action-btn cancel" onclick="updateStatus(${i},'Cancelled')">Cancel</button>
+          </td>
+        `;
+        table.appendChild(tr);
+      });
+    }
+
+    function updateStatus(index,status){
+      appointments[index].status=status;
+      alert(`Appointment ${status}`);
+      renderAppointments(appointments);
+    }
+
+    function reschedule(index){
+      const newDate = prompt("Enter new date (YYYY-MM-DD):",appointments[index].date);
+      const newTime = prompt("Enter new time (HH:MM AM/PM):",appointments[index].time);
+      const newStaff = prompt("Assign staff:",appointments[index].staff);
+      if(newDate && newTime && newStaff){
+        appointments[index].date=newDate;
+        appointments[index].time=newTime;
+        appointments[index].staff=newStaff;
+        appointments[index].status="Pending";
+        alert("Appointment rescheduled!");
+        renderAppointments(appointments);
+      }
+    }
+
+    function applyFilter(){
+      const date=document.getElementById("filterDate").value;
+      const service=document.getElementById("filterService").value;
+      const staff=document.getElementById("filterStaff").value;
+      let filtered=appointments;
+      if(date) filtered=filtered.filter(a=>a.date===date);
+      if(service) filtered=filtered.filter(a=>a.service===service);
+      if(staff) filtered=filtered.filter(a=>a.staff===staff);
+      renderAppointments(filtered);
+    }
+
+    renderAppointments(appointments);
+
+    // Simple notification demo
+    appointments.forEach(a=>{
+      const today=new Date().toISOString().slice(0,10);
+      if(a.date===today && a.status==="Pending"){
+        console.log(`Reminder: Appointment for ${a.customer} at ${a.time}`);
+      }
+    });
+  </script>
+</body>
+</html>

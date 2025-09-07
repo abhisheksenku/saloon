@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Feedback & Reviews</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main{flex:1;}
+    .section{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.04);margin-bottom:20px;}
+    h2{margin:0 0 12px 0;}
+    .review{border-bottom:1px solid #e5e7eb;padding:12px 0;}
+    .review:last-child{border-bottom:none;}
+    .review h4{margin:0;}
+    .review .rating{color:#ffb400;font-weight:600;}
+    .review .comment{margin:6px 0;color:#374151;}
+    .review button{margin-right:6px;padding:6px 12px;border:none;border-radius:6px;color:#fff;cursor:pointer;}
+    .reply{background:#6c5ce7;}
+    .flag{background:#ff6b81;}
+    .top-review{background:#e6f7ff;padding:10px;border-radius:8px;margin-bottom:12px;}
+    canvas{background:#fff;border-radius:12px;padding:12px;box-shadow:0 4px 12px rgba(15,23,42,0.05);}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Admin</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#">Appointments</a>
+      <a href="#">Payments</a>
+      <a href="#">Services</a>
+      <a href="#" class="active">Feedback</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="section">
+      <h2>Average Rating</h2>
+      <canvas id="ratingChart" height="150"></canvas>
+    </div>
+
+    <div class="section">
+      <h2>Top Positive Reviews</h2>
+      <div id="topReviews"></div>
+    </div>
+
+    <div class="section">
+      <h2>All Reviews</h2>
+      <div id="reviewsList"></div>
+    </div>
+  </main>
+
+  <script>
+    let reviews=[
+      {customer:"Alice",rating:5,comment:"Amazing service!",photo:"",date:"2025-09-07"},
+      {customer:"Bob",rating:4,comment:"Very good haircut.",photo:"",date:"2025-09-07"},
+      {customer:"Clara",rating:3,comment:"Average experience.",photo:"",date:"2025-09-08"},
+      {customer:"David",rating:5,comment:"Loved the spa session!",photo:"",date:"2025-09-08"},
+      {customer:"Eve",rating:2,comment:"Not satisfied.",photo:"",date:"2025-09-09"}
+    ];
+
+    // Render all reviews
+    function renderReviews(){
+      const list=document.getElementById("reviewsList");
+      list.innerHTML="";
+      reviews.forEach((r,i)=>{
+        const div=document.createElement("div");
+        div.className="review";
+        div.innerHTML=`
+          <h4>${r.customer} <span class="rating">${"★".repeat(r.rating)}</span></h4>
+          <div class="comment">${r.comment}</div>
+          <div>
+            <button class="reply" onclick="replyReview(${i})">Reply</button>
+            <button class="flag" onclick="flagReview(${i})">Flag</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function replyReview(i){
+      const reply=prompt(`Reply to ${reviews[i].customer}:`);
+      if(reply) alert(`Replied: "${reply}"`);
+    }
+
+    function flagReview(i){
+      if(confirm("Flag this review as inappropriate?")){
+        alert("Review flagged.");
+      }
+    }
+
+    // Top positive reviews
+    function renderTopReviews(){
+      const top=document.getElementById("topReviews");
+      top.innerHTML="";
+      const positive=reviews.filter(r=>r.rating>=5);
+      positive.forEach(r=>{
+        const div=document.createElement("div");
+        div.className="top-review";
+        div.innerHTML=`<strong>${r.customer}</strong>: ${r.comment} <span class="rating">${"★".repeat(r.rating)}</span>`;
+        top.appendChild(div);
+      });
+    }
+
+    // Average rating chart
+    function renderRatingChart(){
+      const counts=[0,0,0,0,0]; // 1 to 5 stars
+      reviews.forEach(r=>counts[r.rating-1]++);
+      const ctx=document.getElementById("ratingChart").getContext("2d");
+      new Chart(ctx,{
+        type:'bar',
+        data:{
+          labels:['1 Star','2 Star','3 Star','4 Star','5 Star'],
+          datasets:[{label:'Number of Reviews',data:counts,backgroundColor:'rgba(108,92,231,0.7)',borderRadius:6}]
+        },
+        options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+      });
+    }
+
+    renderReviews();
+    renderTopReviews();
+    renderRatingChart();
+  </script>
+</body>
+</html>

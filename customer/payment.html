@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Salon Dashboard — Payments</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body {
+      margin:0;
+      background:var(--bg);
+      min-height:100vh;
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main {flex:1;}
+    .section {
+      background:var(--card);
+      padding:18px;
+      border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(15,23,42,0.04);
+      margin-bottom:20px;
+    }
+    h2 {margin:0 0 12px 0;}
+
+    /* Filters */
+    .filters {display:flex;gap:12px;margin-bottom:16px;}
+    .filters input, .filters select {
+      padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;
+    }
+    .btn {
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#fff;padding:8px 16px;border-radius:8px;text-decoration:none;
+      border:none;cursor:pointer;font-weight:600;font-size:14px;
+    }
+    /* Table */
+    table {width:100%;border-collapse:collapse;}
+    th, td {
+      padding:10px;text-align:left;font-size:14px;
+      border-bottom:1px solid #f1f5f9;
+    }
+    th {color:var(--muted);font-weight:500;}
+    .status {padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;display:inline-block;}
+    .success {background:#dcfce7;color:#166534;}
+    .failed {background:#fee2e2;color:#b91c1c;}
+    .pending {background:#fef3c7;color:#92400e;}
+    .invoice-btn {
+      background:transparent;color:var(--accent-2);
+      border:1px solid rgba(108,92,231,0.5);
+      border-radius:6px;padding:5px 10px;font-size:13px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Dashboard</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#">Booking</a>
+      <a href="#" class="active">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="section">
+      <h2>Payment History</h2>
+
+      <!-- Filters -->
+      <div class="filters">
+        <input type="date" id="filterDate">
+        <select id="filterService">
+          <option value="">All Services</option>
+          <option value="Haircut">Haircut</option>
+          <option value="Facial">Facial</option>
+          <option value="Spa">Spa</option>
+        </select>
+        <button class="btn" onclick="applyFilters()">Filter</button>
+      </div>
+
+      <!-- Table -->
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Service</th>
+            <th>Amount</th>
+            <th>Method</th>
+            <th>Status</th>
+            <th>Invoice</th>
+          </tr>
+        </thead>
+        <tbody id="paymentTable"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const payments = [
+      { date:"2025-09-01", service:"Haircut", amount:500, method:"UPI", status:"Success" },
+      { date:"2025-09-03", service:"Spa", amount:1200, method:"Card", status:"Pending" },
+      { date:"2025-09-05", service:"Facial", amount:800, method:"Cash", status:"Failed" },
+      { date:"2025-09-06", service:"Haircut", amount:600, method:"UPI", status:"Success" }
+    ];
+
+    function renderPayments(list) {
+      const table = document.getElementById("paymentTable");
+      table.innerHTML = "";
+      list.forEach((p, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.date}</td>
+          <td>${p.service}</td>
+          <td>₹${p.amount}</td>
+          <td>${p.method}</td>
+          <td><span class="status ${p.status.toLowerCase()}">${p.status}</span></td>
+          <td><button class="invoice-btn" onclick="downloadInvoice(${i})">Download</button></td>
+        `;
+        table.appendChild(tr);
+      });
+    }
+
+    function applyFilters() {
+      const date = document.getElementById("filterDate").value;
+      const service = document.getElementById("filterService").value;
+
+      let filtered = payments;
+      if (date) filtered = filtered.filter(p => p.date === date);
+      if (service) filtered = filtered.filter(p => p.service === service);
+
+      renderPayments(filtered);
+    }
+
+    function downloadInvoice(index) {
+      const p = payments[index];
+      alert(`Downloading invoice for ${p.service} on ${p.date} (₹${p.amount})`);
+    }
+
+    renderPayments(payments);
+  </script>
+</body>
+</html>

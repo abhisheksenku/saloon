@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Payments & Reports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg:#f6f7fb;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#ff6b81;
+      --accent-2:#6c5ce7;
+      --radius:12px;
+      font-family:"Inter",sans-serif;
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      display:flex;
+      gap:24px;
+      padding:24px;
+    }
+    /* Sidebar */
+    .sidebar {
+      width:220px;
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:0 8px 20px rgba(17,24,39,0.08);
+      height:fit-content;
+      position:sticky;
+      top:24px;
+    }
+    .brand {display:flex;gap:10px;align-items:center;margin-bottom:12px;}
+    .logo {width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;}
+    .nav a {display:block;padding:10px;border-radius:8px;text-decoration:none;color:#374151;margin-bottom:6px;}
+    .nav a.active {background:linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,107,129,0.06));color:var(--accent-2);font-weight:600;}
+
+    /* Main */
+    .main{flex:1;}
+    .section{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 6px 18px rgba(15,23,42,0.04);margin-bottom:20px;}
+    h2{margin:0 0 12px 0;}
+
+    /* Filters */
+    .filters{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+    .filters select, .filters input{padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600;margin-right:8px;}
+
+    /* Table */
+    table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+    th, td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9;}
+    th{color:var(--muted);font-weight:500;}
+    .status-success{color:green;font-weight:600;}
+    .status-pending{color:orange;font-weight:600;}
+    .status-failed{color:red;font-weight:600;}
+    /* Chart */
+    canvas{background:#fff;border-radius:var(--radius);padding:12px;box-shadow:0 4px 12px rgba(15,23,42,0.05);}
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">GF</div>
+      <div><h1 style="font-size:15px;margin:0">GlamFlow</h1><div style="font-size:12px;color:var(--muted)">Admin</div></div>
+    </div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Profile</a>
+      <a href="#">Appointments</a>
+      <a href="#" class="active">Payments</a>
+      <a href="#">Services</a>
+      <a href="#">Feedback</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="section">
+      <h2>Payments & Transactions</h2>
+      <div class="filters">
+        <input type="date" id="filterDate">
+        <select id="filterService">
+          <option value="">All Services</option>
+          <option value="Haircut">Haircut</option>
+          <option value="Facial">Facial</option>
+          <option value="Spa">Spa</option>
+          <option value="Bridal">Bridal</option>
+        </select>
+        <select id="filterMethod">
+          <option value="">All Methods</option>
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+          <option value="UPI">UPI</option>
+        </select>
+        <button class="btn" onclick="applyFilter()">Filter</button>
+        <button class="btn" onclick="exportCSV()">Export CSV</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Amount (₹)</th>
+            <th>Payment Method</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="paymentsTable"></tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Revenue Summary</h2>
+      <canvas id="revenueChart" height="150"></canvas>
+    </div>
+  </main>
+
+  <script>
+    let transactions = [
+      {date:"2025-09-07",customer:"Alice",service:"Haircut",amount:500,method:"Cash",status:"Success"},
+      {date:"2025-09-07",customer:"Bob",service:"Facial",amount:1200,method:"Card",status:"Pending"},
+      {date:"2025-09-08",customer:"Clara",service:"Spa",amount:2000,method:"UPI",status:"Success"},
+      {date:"2025-09-08",customer:"David",service:"Bridal",amount:3500,method:"Card",status:"Failed"},
+      {date:"2025-09-09",customer:"Eve",service:"Haircut",amount:450,method:"Cash",status:"Success"},
+    ];
+
+    function renderPayments(list){
+      const table=document.getElementById("paymentsTable");
+      table.innerHTML="";
+      list.forEach(t=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`
+          <td>${t.date}</td>
+          <td>${t.customer}</td>
+          <td>${t.service}</td>
+          <td>${t.amount}</td>
+          <td>${t.method}</td>
+          <td class="status-${t.status.toLowerCase()}">${t.status}</td>
+        `;
+        table.appendChild(tr);
+      });
+    }
+
+    function applyFilter(){
+      const date=document.getElementById("filterDate").value;
+      const service=document.getElementById("filterService").value;
+      const method=document.getElementById("filterMethod").value;
+      let filtered=transactions;
+      if(date) filtered=filtered.filter(t=>t.date===date);
+      if(service) filtered=filtered.filter(t=>t.service===service);
+      if(method) filtered=filtered.filter(t=>t.method===method);
+      renderPayments(filtered);
+    }
+
+    function exportCSV(){
+      let csv="Date,Customer,Service,Amount,Payment Method,Status\n";
+      transactions.forEach(t=>{
+        csv+=`${t.date},${t.customer},${t.service},${t.amount},${t.method},${t.status}\n`;
+      });
+      const blob=new Blob([csv],{type:"text/csv"});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;
+      a.download="transactions.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderPayments(transactions);
+
+    // Revenue chart
+    const ctx=document.getElementById('revenueChart').getContext('2d');
+    const revenueChart=new Chart(ctx,{
+      type:'bar',
+      data:{
+        labels:['2025-09-07','2025-09-08','2025-09-09'],
+        datasets:[{
+          label:'Revenue (₹)',
+          data:[1700,5500,450],
+          backgroundColor:'rgba(108,92,231,0.7)',
+          borderRadius:6
+        }]
+      },
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+    });
+  </script>
+</body>
+</html>
